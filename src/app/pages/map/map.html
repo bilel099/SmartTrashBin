@@ -1,0 +1,91 @@
+
+<div class="map-page">
+  <header class="map-header">
+    <div>
+      <div class="breadcrumb">EcoSense / Carte</div>
+      <h1>Carte des poubelles</h1>
+      <p>Visualisez les emplacements et le niveau de remplissage en temps réel.</p>
+    </div>
+
+    <a routerLink="/" class="back-button">
+      <i class="bi bi-arrow-left"></i>
+      Retour au dashboard
+    </a>
+  </header>
+
+  <section class="map-stats">
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="bi bi-trash3"></i></div>
+      <div>
+        <span>Total des poubelles</span>
+        <h2>{{ bins.length }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange"><i class="bi bi-exclamation-triangle"></i></div>
+      <div>
+        <span>Presque pleines</span>
+        <h2>{{ warningBins }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon red"><i class="bi bi-bell"></i></div>
+      <div>
+        <span>Poubelles pleines</span>
+        <h2>{{ fullBins }}</h2>
+      </div>
+    </div>
+  </section>
+
+  <section class="map-layout">
+    <div class="map-container">
+      <div class="map-title">
+        <div>
+          <h3>Emplacements</h3>
+          <p>Chaque point représente une poubelle connectée</p>
+        </div>
+        <span class="live-label"><span></span> Données de démonstration</span>
+      </div>
+
+      <div id="trash-map"></div>
+
+      <div class="map-legend">
+        <span><i class="legend-dot normal"></i> Normal (moins de 80 %)</span>
+        <span><i class="legend-dot warning"></i> Presque pleine (80–99 %)</span>
+        <span><i class="legend-dot full"></i> Pleine (100 %)</span>
+      </div>
+    </div>
+
+    <aside class="bin-list">
+      <div class="list-header">
+        <h3>Liste des poubelles</h3>
+        <span>{{ bins.length }}</span>
+      </div>
+
+      <button
+        type="button"
+        class="bin-item"
+        *ngFor="let bin of bins"
+        (click)="focusBin(bin)"
+      >
+        <span class="bin-dot" [style.background]="getFillColor(bin.fillLevel)"></span>
+
+        <span class="bin-info">
+          <strong>{{ bin.name }}</strong>
+          <small>{{ bin.location }}</small>
+          <span class="fill-track">
+            <span
+              class="fill-value"
+              [style.width.%]="bin.fillLevel"
+              [style.background]="getFillColor(bin.fillLevel)"
+            ></span>
+          </span>
+        </span>
+
+        <strong class="fill-percent">{{ bin.fillLevel }}%</strong>
+      </button>
+    </aside>
+  </section>
+</div>

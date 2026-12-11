@@ -1,0 +1,244 @@
+
+<div class="page-container">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>Historique des opérations</h1>
+      <p>Consultez toutes les activités effectuées sur les poubelles intelligentes</p>
+    </div>
+
+    <div class="history-label">
+      <i class="bi bi-clock-history"></i>
+      Journal des activités
+    </div>
+  </div>
+
+  <!-- Statistics -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <i class="bi bi-clock-history"></i>
+      </div>
+      <div>
+        <h3>{{ totalRecords }}</h3>
+        <p>Total opérations</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <i class="bi bi-truck"></i>
+      </div>
+      <div>
+        <h3>{{ collectionCount }}</h3>
+        <p>Collectes</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange">
+        <i class="bi bi-trash3"></i>
+      </div>
+      <div>
+        <h3>{{ emptyingCount }}</h3>
+        <p>Vidages</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon purple">
+        <i class="bi bi-tools"></i>
+      </div>
+      <div>
+        <h3>{{ maintenanceCount }}</h3>
+        <p>Maintenances</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-container">
+
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input
+        type="text"
+        placeholder="Rechercher une opération..."
+        [(ngModel)]="searchText">
+    </div>
+
+    <select [(ngModel)]="selectedFilter">
+      <option value="Toutes">Toutes les opérations</option>
+      <option value="Collecte">Collecte</option>
+      <option value="Vidage">Vidage</option>
+      <option value="Maintenance">Maintenance</option>
+      <option value="Installation">Installation</option>
+      <option value="Alerte">Alerte</option>
+    </select>
+
+    <select [(ngModel)]="selectedPeriod">
+      <option value="Toutes">Toutes les périodes</option>
+      <option value="Aujourd’hui">Aujourd'hui</option>
+      <option value="Cette semaine">Cette semaine</option>
+    </select>
+
+  </div>
+
+  <!-- History table -->
+  <div class="table-container">
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Opération</th>
+          <th>Poubelle</th>
+          <th>Emplacement</th>
+          <th>Description</th>
+          <th>Date</th>
+          <th>Agent responsable</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (record of filteredRecords; track record.id) {
+          <tr>
+
+            <td>#{{ record.id }}</td>
+
+            <td>
+              <div class="action-type">
+                <div class="action-icon"
+                  [ngClass]="'action-' + record.action.toLowerCase()">
+                  <i class="bi" [ngClass]="getActionIcon(record.action)"></i>
+                </div>
+                <strong>{{ record.action }}</strong>
+              </div>
+            </td>
+
+            <td><strong>{{ record.binName }}</strong></td>
+
+            <td>
+              <i class="bi bi-geo-alt location-icon"></i>
+              {{ record.location }}
+            </td>
+
+            <td class="description-cell">{{ record.description }}</td>
+
+            <td>{{ record.date }}</td>
+
+            <td>
+              <div class="agent-info">
+                <i class="bi bi-person-circle"></i>
+                {{ record.agent }}
+              </div>
+            </td>
+
+            <td>
+              <button
+                class="view-btn"
+                title="Consulter les détails"
+                (click)="openDetails(record)">
+                <i class="bi bi-eye"></i>
+              </button>
+            </td>
+
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="empty-message">
+              <i class="bi bi-search"></i>
+              <p>Aucune opération trouvée</p>
+            </td>
+          </tr>
+        }
+
+      </tbody>
+    </table>
+
+  </div>
+
+  <div class="results-count">
+    {{ filteredRecords.length }} opération(s) affichée(s)
+  </div>
+
+</div>
+
+
+<!-- DETAILS MODAL -->
+@if (showDetails && selectedRecord) {
+  <div class="modal-overlay" (click)="closeDetails()">
+
+    <div class="modal-card" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2>Détails de l'opération</h2>
+          <p>Informations complètes sur cette activité</p>
+        </div>
+
+        <button class="close-btn" (click)="closeDetails()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="detail-action-icon">
+        <i class="bi" [ngClass]="getActionIcon(selectedRecord.action)"></i>
+      </div>
+
+      <h3 class="detail-title">{{ selectedRecord.action }}</h3>
+
+      <div class="detail-grid">
+
+        <div class="detail-item">
+          <span>Identifiant</span>
+          <strong>#{{ selectedRecord.id }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Type d'opération</span>
+          <strong>{{ selectedRecord.action }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Poubelle</span>
+          <strong>{{ selectedRecord.binName }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Emplacement</span>
+          <strong>{{ selectedRecord.location }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Date et heure</span>
+          <strong>{{ selectedRecord.date }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Agent responsable</span>
+          <strong>{{ selectedRecord.agent }}</strong>
+        </div>
+
+        <div class="detail-item full-width">
+          <span>Description</span>
+          <strong>{{ selectedRecord.description }}</strong>
+        </div>
+
+      </div>
+
+      <div class="modal-actions">
+        <button class="cancel-btn" (click)="closeDetails()">
+          Fermer
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+}

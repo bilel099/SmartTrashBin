@@ -1,0 +1,251 @@
+<div class="app-layout">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/">
+      <div class="brand-icon"><i class="bi bi-recycle"></i></div>
+      <div>
+        <span class="brand-name">Eco<span>Sense</span></span>
+        <small>SMART WASTE MANAGEMENT</small>
+      </div>
+    </a>
+
+    <div class="nav-label">MENU PRINCIPAL</div>
+
+    <nav class="side-nav">
+      <a class="nav-link active" href="#dashboard" (click)="$event.preventDefault()">
+        <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+      </a>
+      <a class="nav-link" routerLink="/poubelles" routerLinkActive="active">
+        <i class="bi bi-trash3"></i>
+        <span>Poubelles</span>
+        <span class="nav-count">{{ totalBins }}</span>
+      </a>
+      <a class="nav-link" routerLink="/alerts" routerLinkActive="active">
+        <i class="bi bi-bell"></i><span>Alertes</span>
+        <span class="nav-count alert-count">{{ alerts.length }}</span>
+      </a>
+      <a class="nav-link" routerLink="/historique" routerLinkActive="active">
+        <i class="bi bi-clock-history"></i><span>Historique</span>
+      </a>
+      <a class="nav-link" routerLink="/map" routerLinkActive="active">
+      <i class="bi bi-geo-alt"></i>
+      <span>Carte des poubelles</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="eco-card">
+        <div class="eco-icon"><i class="bi bi-leaf-fill"></i></div>
+        <strong>Un geste pour la planète</strong>
+        <p>Une ville plus propre commence par une gestion intelligente.</p>
+        <div class="eco-progress"><span></span></div>
+        <small>Ensemble, protégeons notre environnement.</small>
+      </div>
+
+      <div class="profile">
+  <div class="avatar">AD</div>
+  <div class="profile-info">
+    <strong>Administrateur</strong>
+    <small>Gestionnaire système</small>
+  </div>
+  <i class="bi bi-three-dots"></i>
+</div>
+
+<button type="button" class="logout-btn" (click)="logout()">
+  <i class="bi bi-box-arrow-right"></i>
+  <span>Déconnexion</span>
+</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span>Pages</span><i class="bi bi-chevron-right"></i>
+        <strong>Dashboard</strong>
+      </div>
+      <div class="topbar-actions">
+        <div class="live-status"><span></span> Système opérationnel</div>
+        <button class="icon-button" aria-label="Notifications">
+          <i class="bi bi-bell"></i><span class="notification-dot"></span>
+        </button>
+        <div class="top-avatar">AD</div>
+      </div>
+    </header>
+
+    <section class="page-content">
+      <div class="welcome-row">
+        <div>
+          <div class="eyebrow"><span></span> SMART CITY · ENVIRONNEMENT</div>
+          <h1>Vue d'ensemble</h1>
+          <p class="subtitle">Suivez et gérez vos poubelles intelligentes en temps réel.</p>
+        </div>
+        <button class="date-button">
+          <i class="bi bi-calendar3"></i> Aujourd'hui
+          <i class="bi bi-chevron-down"></i>
+        </button>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon blue"><i class="bi bi-trash3"></i></div>
+            <span class="stat-tag neutral">En service</span>
+          </div>
+          <div class="stat-label">Total des poubelles</div>
+          <div class="stat-value">{{ totalBins }}<span class="stat-unit"> unités</span></div>
+          <div class="stat-footer"><i class="bi bi-check-circle-fill"></i> Toutes les poubelles enregistrées</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon green"><i class="bi bi-recycle"></i></div>
+            <span class="stat-tag positive">Actives</span>
+          </div>
+          <div class="stat-label">Poubelles normales</div>
+          <div class="stat-value">{{ totalBins - fullBins - warningBins }}<span class="stat-unit"> unités</span></div>
+          <div class="stat-footer"><i class="bi bi-check-circle-fill"></i> Niveau de remplissage inférieur à 80 %</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon orange"><i class="bi bi-exclamation-triangle"></i></div>
+            <span class="stat-tag warning-tag">Attention</span>
+          </div>
+          <div class="stat-label">Presque pleines</div>
+          <div class="stat-value">{{ warningBins }}<span class="stat-unit"> unités</span></div>
+          <div class="stat-footer warning-text"><i class="bi bi-arrow-up-right"></i> Remplissage supérieur ou égal à 80 %</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon red"><i class="bi bi-trash-fill"></i></div>
+            <span class="stat-tag danger-tag">Urgent</span>
+          </div>
+          <div class="stat-label">Poubelles pleines</div>
+          <div class="stat-value">{{ fullBins }}<span class="stat-unit"> unités</span></div>
+          <div class="stat-footer danger-text"><i class="bi bi-exclamation-circle-fill"></i> Collecte nécessaire</div>
+        </article>
+      </div>
+
+      <div class="content-grid">
+        <section class="panel bins-panel" id="bins">
+          <div class="panel-header">
+            <div>
+              <h2>État des poubelles</h2>
+              <p>Surveillez le niveau de remplissage de chaque unité.</p>
+            </div>
+            <button class="outline-button" (click)="selectedFilter = 'Toutes'; searchText = ''">
+              <i class="bi bi-arrow-clockwise"></i> Réinitialiser
+            </button>
+          </div>
+
+          <div class="table-tools">
+            <div class="search-box">
+              <i class="bi bi-search"></i>
+              <input type="text" placeholder="Rechercher une poubelle..." [(ngModel)]="searchText">
+            </div>
+            <select class="filter-select" [(ngModel)]="selectedFilter" aria-label="Filtrer les poubelles">
+              <option value="Toutes">Toutes les poubelles</option>
+              <option value="Normales">Normales</option>
+              <option value="Alertes">Avec alertes</option>
+            </select>
+          </div>
+
+          <div class="table-responsive">
+            <table class="bins-table">
+              <thead>
+                <tr>
+                  <th>POUBELLE</th>
+                  <th>EMPLACEMENT</th>
+                  <th>REMPLISSAGE</th>
+                  <th>STATUT</th>
+                  <th>MISE À JOUR</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (bin of filteredBins; track bin.id) {
+                  <tr>
+                    <td>
+                      <div class="bin-name">
+                        <div class="mini-bin"><i class="bi bi-trash3"></i></div>
+                        <div><strong>{{ bin.name }}</strong><small>ID #{{ bin.id.toString().padStart(3, '0') }}</small></div>
+                      </div>
+                    </td>
+                    <td><span class="location"><i class="bi bi-geo-alt"></i> {{ bin.location }}</span></td>
+                    <td>
+                      <div class="fill-cell">
+                        <div class="fill-info"><strong>{{ bin.fillLevel }}%</strong></div>
+                        <div class="progress-track">
+                          <div class="progress-value" [ngClass]="getFillColor(bin.fillLevel)" [style.width.%]="bin.fillLevel"></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="status-pill" [ngClass]="getFillColor(bin.fillLevel)">
+                        <span class="status-dot"></span>{{ bin.status }}
+                      </span>
+                    </td>
+                    <td class="update-time">{{ bin.lastUpdate }}</td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="5" class="empty-state">Aucune poubelle ne correspond à votre recherche.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span>Affichage de <strong>{{ filteredBins.length }}</strong> sur <strong>{{ totalBins }}</strong> poubelles</span>
+            <span class="demo-note"><i class="bi bi-info-circle"></i> Données de démonstration</span>
+          </div>
+        </section>
+
+        <aside class="right-column">
+          <section class="panel alerts-panel" id="alerts">
+            <div class="panel-header compact">
+              <div><h2>Alertes récentes</h2><p>Interventions à prévoir</p></div>
+              <span class="alert-number">{{ alerts.length }}</span>
+            </div>
+
+            @for (bin of alerts; track bin.id) {
+              <div class="alert-item">
+                <div class="alert-symbol" [ngClass]="getFillColor(bin.fillLevel)">
+                  <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+                <div class="alert-details">
+                  <strong>{{ bin.name }}</strong>
+                  <span>{{ bin.location }}</span>
+                  <small>Remplissage : {{ bin.fillLevel }}%</small>
+                </div>
+                <span class="alert-level" [ngClass]="getFillColor(bin.fillLevel)">{{ bin.fillLevel }}%</span>
+              </div>
+            } @empty {
+              <div class="no-alerts"><i class="bi bi-check-circle"></i><span>Aucune alerte active</span></div>
+            }
+
+            <div class="alert-footer"><i class="bi bi-lightbulb"></i> Une collecte est recommandée à partir de 80 %.</div>
+          </section>
+
+          <section class="panel summary-panel">
+            <div class="panel-header compact">
+              <div><h2>Remplissage moyen</h2><p>Sur l'ensemble du réseau</p></div>
+              <div class="summary-icon"><i class="bi bi-bar-chart-line"></i></div>
+            </div>
+            <div class="average-display">
+              <div class="average-number">{{ averageFill }}<span>%</span></div>
+              <span class="average-caption">Niveau moyen</span>
+            </div>
+            <div class="large-progress"><span [style.width.%]="averageFill"></span></div>
+            <div class="summary-scale"><span>0 %</span><span>50 %</span><span>100 %</span></div>
+            <div class="summary-message"><i class="bi bi-info-circle-fill"></i> Les données sont simulées pour la démonstration.</div>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="page-footer">
+        <span>© 2026 EcoSense · Smart Waste Management</span>
+        <span>Construisons une ville plus propre <i class="bi bi-heart-fill"></i></span>
+      </footer>
+    </section>
+  </main>
+</div>

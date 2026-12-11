@@ -1,0 +1,151 @@
+
+<div class="login-page">
+
+  <div class="login-left">
+
+    <div class="brand">
+      <div class="brand-icon">
+        <i class="bi bi-recycle"></i>
+      </div>
+      <div>
+        <h2>EcoSense</h2>
+        <span>SMART WASTE MANAGEMENT</span>
+      </div>
+    </div>
+
+    <div class="illustration">
+      <div class="illustration-circle">
+        <i class="bi bi-recycle recycle-icon"></i>
+        <i class="bi bi-tree tree-icon"></i>
+        <i class="bi bi-trash3 trash-icon"></i>
+        <i class="bi bi-leaf leaf-icon"></i>
+      </div>
+    </div>
+
+    <div class="left-content">
+      <h1>Construisons un avenir plus propre.</h1>
+      <p>
+        Gérez intelligemment les déchets, surveillez vos poubelles
+        et participez à la protection de notre environnement.
+      </p>
+    </div>
+
+    <div class="left-footer">
+      <span><i class="bi bi-shield-check"></i> Smart & Secure Management</span>
+      <span>© 2026 EcoSense</span>
+    </div>
+
+  </div>
+
+  <div class="login-right">
+
+    <div class="login-container">
+
+      <div class="mobile-brand">
+        <i class="bi bi-recycle"></i>
+        <span>EcoSense</span>
+      </div>
+
+      <div class="welcome">
+        <span class="welcome-label">ADMINISTRATION</span>
+        <h1>Bienvenue !</h1>
+        <p>Connectez-vous à votre espace administrateur.</p>
+      </div>
+
+      <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+
+        <div class="form-group">
+          <label for="email">Adresse email</label>
+
+          <div class="input-wrapper">
+            <i class="bi bi-envelope"></i>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              [(ngModel)]="email"
+              placeholder="admin@ecosense.tn"
+              required
+              email
+              #emailInput="ngModel"
+            />
+          </div>
+
+          <small class="field-error"
+            *ngIf="emailInput.invalid && emailInput.touched">
+            Veuillez saisir une adresse email valide.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Mot de passe</label>
+
+          <div class="input-wrapper">
+            <i class="bi bi-lock"></i>
+
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="password"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="Entrez votre mot de passe"
+              required
+              #passwordInput="ngModel"
+            />
+
+            <button
+              type="button"
+              [disabled]="loading"
+              class="password-toggle"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+              <i [class]="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+            </button>
+          </div>
+
+          <small class="field-error"
+            *ngIf="passwordInput.invalid && passwordInput.touched">
+            Le mot de passe est obligatoire.
+          </small>
+        </div>
+
+        <div class="form-options">
+          <label class="remember">
+            <input
+              type="checkbox"
+              name="rememberMe"
+              [(ngModel)]="rememberMe"
+            />
+            <span>Se souvenir de moi</span>
+          </label>
+
+          <span class="forgot-password">Accès administrateur</span>
+        </div>
+
+        <div class="feedback" *ngIf="message">
+          <i class="bi bi-info-circle"></i>
+          {{ message }}
+        </div>
+
+        <button
+          type="submit"
+          class="login-button"
+          [disabled]="loginForm.invalid || loading">
+          {{ loading ? 'Connexion...' : 'Se connecter' }}
+          <span>Se connecter</span>
+          <i class="bi bi-arrow-right"></i>
+
+        </button>
+
+      </form>
+
+      <div class="security-info">
+        <i class="bi bi-shield-lock"></i>
+        <span>Accès réservé au personnel autorisé</span>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

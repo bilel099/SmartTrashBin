@@ -1,0 +1,300 @@
+
+<div class="page-container">
+
+  <header class="page-topbar">
+
+  <div class="breadcrumb">
+    <button
+      type="button"
+      class="back-btn"
+      (click)="retour()"
+      title="Retour à la page précédente">
+
+      <i class="bi bi-arrow-left"></i>
+      Retour
+    </button>
+
+    <i class="bi bi-chevron-right"></i>
+
+    <span>EcoSense</span>
+
+    <i class="bi bi-chevron-right"></i>
+
+    <strong>Gestion des poubelles</strong>
+  </div>
+
+  <div class="header-right">
+    <div class="system-status">
+      <span class="status-dot"></span>
+      Système opérationnel
+    </div>
+
+    
+  </div>
+
+</header>
+
+  <!-- Statistics -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <i class="bi bi-bell"></i>
+      </div>
+      <div>
+        <h3>{{ totalAlerts }}</h3>
+        <p>Total des alertes</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon red">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+      <div>
+        <h3>{{ criticalAlerts }}</h3>
+        <p>Alertes critiques</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange">
+        <i class="bi bi-exclamation-circle"></i>
+      </div>
+      <div>
+        <h3>{{ warningAlerts }}</h3>
+        <p>Avertissements</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <i class="bi bi-check-circle"></i>
+      </div>
+      <div>
+        <h3>{{ resolvedAlerts }}</h3>
+        <p>Alertes traitées</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Pending information -->
+  <div class="pending-info">
+    <i class="bi bi-bell-fill"></i>
+    <span>
+      Vous avez <strong>{{ pendingAlerts }}</strong>
+      alerte(s) en attente de traitement.
+    </span>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-container">
+
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input
+        type="text"
+        placeholder="Rechercher une alerte..."
+        [(ngModel)]="searchText">
+    </div>
+
+    <select [(ngModel)]="selectedFilter">
+      <option value="Toutes">Tous les types</option>
+      <option value="Critique">Critique</option>
+      <option value="Avertissement">Avertissement</option>
+      <option value="Information">Information</option>
+    </select>
+
+  </div>
+
+  <!-- Alerts table -->
+  <div class="table-container">
+
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Poubelle</th>
+          <th>Emplacement</th>
+          <th>Message</th>
+          <th>Date</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (alert of filteredAlerts; track alert.id) {
+          <tr>
+
+            <td>
+              <div class="alert-type">
+                <i
+                  class="bi"
+                  [ngClass]="getAlertIcon(alert.type)"
+                  [class.critical-icon]="alert.type === 'Critique'"
+                  [class.warning-icon]="alert.type === 'Avertissement'"
+                  [class.info-icon]="alert.type === 'Information'">
+                </i>
+
+                <span>{{ alert.type }}</span>
+              </div>
+            </td>
+
+            <td><strong>{{ alert.binName }}</strong></td>
+
+            <td>
+              <i class="bi bi-geo-alt location-icon"></i>
+              {{ alert.location }}
+            </td>
+
+            <td class="message-cell">{{ alert.message }}</td>
+
+            <td>{{ alert.date }}</td>
+
+            <td>
+              <span
+                class="status-badge"
+                [class.resolved]="alert.resolved"
+                [class.pending]="!alert.resolved">
+                {{ alert.resolved ? 'Traitée' : 'En attente' }}
+              </span>
+            </td>
+
+            <td>
+              <div class="actions">
+
+                <button
+                  class="view-btn"
+                  title="Consulter"
+                  (click)="openDetails(alert)">
+                  <i class="bi bi-eye"></i>
+                </button>
+
+                @if (!alert.resolved) {
+                  <button
+                    class="resolve-btn"
+                    title="Marquer comme traitée"
+                    (click)="resolveAlert(alert.id)">
+                    <i class="bi bi-check-lg"></i>
+                  </button>
+                }
+
+                <button
+                  class="delete-btn"
+                  title="Supprimer"
+                  (click)="deleteAlert(alert.id)">
+                  <i class="bi bi-trash"></i>
+                </button>
+
+              </div>
+            </td>
+
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="empty-message">
+              <i class="bi bi-search"></i>
+              <p>Aucune alerte trouvée</p>
+            </td>
+          </tr>
+        }
+
+      </tbody>
+    </table>
+
+  </div>
+
+</div>
+
+
+<!-- DETAILS MODAL -->
+@if (showDetails && selectedAlert) {
+  <div class="modal-overlay" (click)="closeDetails()">
+
+    <div class="modal-card" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2>Détails de l'alerte</h2>
+          <p>Informations sur l'événement détecté</p>
+        </div>
+
+        <button class="close-btn" (click)="closeDetails()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="detail-alert-icon"
+        [class.critical-bg]="selectedAlert.type === 'Critique'"
+        [class.warning-bg]="selectedAlert.type === 'Avertissement'"
+        [class.info-bg]="selectedAlert.type === 'Information'">
+
+        <i
+          class="bi"
+          [ngClass]="getAlertIcon(selectedAlert.type)">
+        </i>
+      </div>
+
+      <h3 class="detail-title">{{ selectedAlert.type }}</h3>
+
+      <div class="detail-grid">
+
+        <div class="detail-item">
+          <span>Identifiant</span>
+          <strong>#{{ selectedAlert.id }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Poubelle</span>
+          <strong>{{ selectedAlert.binName }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Emplacement</span>
+          <strong>{{ selectedAlert.location }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Date de détection</span>
+          <strong>{{ selectedAlert.date }}</strong>
+        </div>
+
+        <div class="detail-item full-width">
+          <span>Description</span>
+          <strong>{{ selectedAlert.message }}</strong>
+        </div>
+
+        <div class="detail-item full-width">
+          <span>État de traitement</span>
+          <strong [class.resolved-text]="selectedAlert.resolved"
+                  [class.pending-text]="!selectedAlert.resolved">
+            {{ selectedAlert.resolved ? 'Traitée' : 'En attente' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <div class="modal-actions">
+
+        <button class="cancel-btn" (click)="closeDetails()">
+          Fermer
+        </button>
+
+        @if (!selectedAlert.resolved) {
+          <button
+            class="save-btn"
+            (click)="resolveAlert(selectedAlert.id)">
+            <i class="bi bi-check-lg"></i>
+            Marquer comme traitée
+          </button>
+        }
+
+      </div>
+
+    </div>
+
+  </div>
+}

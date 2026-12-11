@@ -1,0 +1,417 @@
+
+<div class="poubelles-page">
+
+  <!-- HEADER -->
+<header class="page-topbar">
+
+  <div class="breadcrumb">
+    <button
+      type="button"
+      class="back-btn"
+      (click)="retour()"
+      title="Retour à la page précédente">
+
+      <i class="bi bi-arrow-left"></i>
+      Retour
+    </button>
+
+    <i class="bi bi-chevron-right"></i>
+
+    <span>EcoSense</span>
+
+    <i class="bi bi-chevron-right"></i>
+
+    <strong>Gestion des poubelles</strong>
+  </div>
+
+  <div class="header-right">
+    <div class="system-status">
+      <span class="status-dot"></span>
+      Système opérationnel
+    </div>
+
+    <div class="header-date">
+      <i class="bi bi-calendar3"></i>
+      {{ today | date:'dd MMMM yyyy' }}
+    </div>
+  </div>
+
+</header>
+
+  <!-- PAGE TITLE -->
+  <section class="page-intro">
+    <div>
+      <span class="section-label">GESTION DES ÉQUIPEMENTS</span>
+      <h1>Gestion des poubelles</h1>
+      <p>
+        Consultez, surveillez et gérez l'ensemble de vos poubelles intelligentes.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="add-btn"
+      (click)="ouvrirModal()">
+
+      <i class="bi bi-plus-lg"></i>
+      Ajouter une poubelle
+    </button>
+  </section>
+
+  <!-- SUCCESS MESSAGE -->
+  <div class="success-message" *ngIf="successMessage">
+    <i class="bi bi-check-circle-fill"></i>
+    {{ successMessage }}
+  </div>
+
+  <!-- ERROR MESSAGE -->
+  <div class="error-message" *ngIf="errorMessage">
+    <i class="bi bi-exclamation-circle"></i>
+    {{ errorMessage }}
+  </div>
+
+  <!-- ADD MODAL -->
+  <div
+    class="modal-overlay"
+    *ngIf="showAddModal"
+    (click)="fermerModal()">
+
+    <div
+      class="modal-content"
+      (click)="$event.stopPropagation()">
+
+      <!-- MODAL HEADER -->
+      <div class="modal-header">
+        <div>
+          <span class="section-label">NOUVEL ÉQUIPEMENT</span>
+          <h2>Ajouter une poubelle</h2>
+          <p>Enregistrer une nouvelle poubelle intelligente</p>
+        </div>
+
+        <button
+          type="button"
+          class="close-btn"
+          (click)="fermerModal()">
+
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <!-- FORM -->
+      <form
+        #poubelleForm="ngForm"
+        (ngSubmit)="ajouterPoubelle()">
+
+        <div class="form-group">
+          <label for="nom">Nom de la poubelle</label>
+
+          <input
+            id="nom"
+            type="text"
+            name="nom"
+            [(ngModel)]="nouvellePoubelle.nom"
+            placeholder="Ex : Smart Bin 004"
+            maxlength="100"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="emplacement">Emplacement</label>
+
+          <input
+            id="emplacement"
+            type="text"
+            name="emplacement"
+            [(ngModel)]="nouvellePoubelle.emplacement"
+            placeholder="Ex : Centre-ville"
+            maxlength="200"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="niveau">Niveau de remplissage (%)</label>
+
+          <input
+            id="niveau"
+            type="number"
+            name="niveauRemplissage"
+            [(ngModel)]="nouvellePoubelle.niveauRemplissage"
+            min="0"
+            max="100"
+            step="1"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="actif">État de la poubelle</label>
+
+          <select
+            id="actif"
+            name="actif"
+            [(ngModel)]="nouvellePoubelle.actif">
+
+            <option [ngValue]="true">Active</option>
+            <option [ngValue]="false">Inactive</option>
+          </select>
+        </div>
+
+        <!-- MODAL ACTIONS -->
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="cancel-btn"
+            [disabled]="saving"
+            (click)="fermerModal()">
+
+            Annuler
+          </button>
+
+          <button
+            type="submit"
+            class="save-btn"
+            [disabled]="poubelleForm.invalid || saving">
+
+            <i class="bi bi-check-lg"></i>
+
+            {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- STATISTICS -->
+  <section class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <i class="bi bi-trash3"></i>
+      </div>
+
+      <div>
+        <span>Total des poubelles</span>
+        <h2>{{ poubelles.length }}</h2>
+        <small>Équipements enregistrés</small>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <i class="bi bi-check-circle"></i>
+      </div>
+
+      <div>
+        <span>Poubelles normales</span>
+        <h2>{{ normales }}</h2>
+        <small>Niveau inférieur à 80%</small>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+
+      <div>
+        <span>Presque pleines</span>
+        <h2>{{ presquePleines }}</h2>
+        <small>Niveau entre 80% et 99%</small>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon red">
+        <i class="bi bi-exclamation-circle"></i>
+      </div>
+
+      <div>
+        <span>Poubelles pleines</span>
+        <h2>{{ pleines }}</h2>
+        <small>Niveau de remplissage à 100%</small>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- TABLE CONTENT -->
+  <section class="content-card">
+
+    <div class="table-header">
+      <div>
+        <h3>
+          <i class="bi bi-list-ul"></i>
+          Liste des poubelles
+        </h3>
+
+        <p>Consultez les informations et l'état de vos équipements.</p>
+      </div>
+
+      <div class="table-actions">
+
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+
+          <input
+            type="text"
+            placeholder="Rechercher une poubelle..."
+            [(ngModel)]="searchText">
+        </div>
+
+        <button
+          type="button"
+          class="refresh-btn"
+          (click)="chargerPoubelles()">
+
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- LOADING -->
+    <div *ngIf="loading" class="loading">
+      <i class="bi bi-arrow-repeat"></i>
+      Chargement des poubelles...
+    </div>
+
+    <!-- TABLE -->
+    <div
+      class="table-responsive"
+      *ngIf="!loading">
+
+      <table>
+        <thead>
+          <tr>
+            <th>IDENTIFIANT</th>
+            <th>POUBELLE</th>
+            <th>EMPLACEMENT</th>
+            <th>REMPLISSAGE</th>
+            <th>STATUT</th>
+            <th>ÉTAT</th>
+            <th>DERNIÈRE MISE À JOUR</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let poubelle of filteredPoubelles">
+
+            <td>
+              <span class="bin-id">#{{ poubelle.id }}</span>
+            </td>
+
+            <td>
+              <div class="bin-name">
+                <div class="bin-icon">
+                  <i class="bi bi-trash3"></i>
+                </div>
+
+                <strong>{{ poubelle.nom }}</strong>
+              </div>
+            </td>
+
+            <td>
+              <div class="location">
+                <i class="bi bi-geo-alt"></i>
+                {{ poubelle.emplacement }}
+              </div>
+            </td>
+
+            <td>
+              <div class="fill-container">
+
+                <div class="fill-info">
+                  <strong>{{ poubelle.niveauRemplissage }}%</strong>
+                </div>
+
+                <div class="progress-bar">
+                  <div
+                    class="progress-value"
+                    [ngClass]="getFillColor(poubelle.niveauRemplissage)"
+                    [style.width.%]="poubelle.niveauRemplissage">
+                  </div>
+                </div>
+
+              </div>
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="getStatusClass(poubelle.niveauRemplissage)">
+
+                {{ getStatus(poubelle.niveauRemplissage) }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="active-badge"
+                [ngClass]="poubelle.actif ? 'active' : 'inactive'">
+
+                <span class="status-dot"></span>
+                {{ poubelle.actif ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+
+            <td>
+              <div class="date-cell">
+                <i class="bi bi-clock"></i>
+
+                {{ poubelle.derniereMiseAJour | date:'dd/MM/yyyy HH:mm' }}
+              </div>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="filteredPoubelles.length === 0">
+            <td colspan="7">
+              <div class="empty-message">
+                <i class="bi bi-inbox"></i>
+                <strong>Aucune poubelle trouvée</strong>
+                <p>Essayez une autre recherche ou ajoutez une poubelle.</p>
+              </div>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+    <!-- TABLE FOOTER -->
+    <div class="table-footer">
+      <span>
+        Affichage de <strong>{{ filteredPoubelles.length }}</strong>
+        sur <strong>{{ poubelles.length }}</strong> poubelle(s)
+      </span>
+
+      <span class="data-source">
+        <i class="bi bi-database-check"></i>
+        Données synchronisées avec EcoSense
+      </span>
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="page-footer">
+
+    <div>
+      <strong>EcoSense</strong>
+      <span>Smart Waste Management</span>
+    </div>
+
+    <p>© 2026 EcoSense. Tous droits réservés.</p>
+
+    <div class="footer-version">
+      <i class="bi bi-shield-check"></i>
+      Administration
+    </div>
+
+  </footer>
+
+</div>
